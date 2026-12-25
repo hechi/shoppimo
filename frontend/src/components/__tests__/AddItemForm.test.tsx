@@ -282,4 +282,49 @@ describe('AddItemForm', () => {
     
     expect(input).toHaveFocus()
   })
+
+  it.each(['Enter', 'button click'])('keeps the input usable while saving after %s', async (method) => {
+    const user = userEvent.setup()
+    let finishSaving = () => {}
+    mockAddItem.mockReturnValue(new Promise<void>(resolve => { finishSaving = resolve }))
+
+    render(<AddItemForm />)
+
+    const input = screen.getByPlaceholderText('Add new item...')
+    await user.type(input, 'Milk')
+    if (method === 'Enter') {
+      await user.keyboard('{Enter}')
+    } else {
+      await user.click(screen.getByRole('button', { name: /add item/i }))
+    }
+
+    expect(input).toBeEnabled()
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('')
+
+    await user.keyboard('Bread{Enter}')
+    expect(mockAddItem).toHaveBeenCalledTimes(1)
+
+    finishSaving()
+    await waitFor(() => {
+      expect(screen.queryByText('Creating...')).not.toBeInTheDocument()
+    })
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('Bread')
+  })
+
+  it('restores the text when adding fails', async () => {
+    const user = userEvent.setup()
+    mockAddItem.mockRejectedValue(new Error('Network error'))
+
+    render(<AddItemForm />)
+
+    const input = screen.getByPlaceholderText('Add new item...')
+    await user.type(input, 'Milk{Enter}')
+
+    await waitFor(() => {
+      expect(screen.getByText('Network error')).toBeInTheDocument()
+    })
+    expect(input).toHaveValue('Milk')
+  })
 })

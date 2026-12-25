@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Typing several items in a row** — The add-item field no longer loses focus after adding an item, so you can type the next one right away
+
+
 ## [8.1.0] - 2026-11-22
 ### Added
 - **Swipe right to check off** — Swiping an item to the right ticks it off (or un-ticks it), so you no longer have to hit the small checkbox in the store
