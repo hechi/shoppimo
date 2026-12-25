@@ -23,10 +23,15 @@ const AddItemForm = () => {
     e.preventDefault();
     
     const trimmedText = text.trim();
-    if (!trimmedText) return;
+    if (!trimmedText || isSubmitting) return;
+
+    // Focus before any await so mobile keyboards stay open
+    inputRef.current?.focus();
 
     setIsSubmitting(true);
     setError(null);
+    setText('');
+    setShowDropdown(false);
     
     try {
       // The optimistic update runs inside a view transition so the new row animates in
@@ -36,11 +41,11 @@ const AddItemForm = () => {
         });
       });
       autocompleteService.addItem(trimmedText);
-      setText('');
-      setShowDropdown(false);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to add item';
       setError(message);
+      // Don't overwrite anything typed while saving
+      setText(current => current || text);
       console.error('Failed to add item:', error);
     } finally {
       setIsSubmitting(false);
@@ -110,7 +115,6 @@ const AddItemForm = () => {
                 ? 'border-red-300 dark:border-red-700 focus:ring-red-500 focus:border-red-500' 
                 : 'border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-transparent'
             }`}
-            disabled={isSubmitting}
             maxLength={500}
             enterKeyHint="done"
             autoComplete="off"
@@ -127,6 +131,7 @@ const AddItemForm = () => {
         <button
           type="submit"
           disabled={!text.trim() || isSubmitting}
+          onMouseDown={(e) => e.preventDefault()}
           className="px-5 py-3 md:px-4 md:py-2.5 bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 active:from-blue-800 active:to-blue-900 disabled:from-gray-400 disabled:to-gray-400 dark:disabled:from-gray-600 dark:disabled:to-gray-600 text-white font-semibold rounded-xl shadow-xs hover:shadow-lift disabled:shadow-none transition-all flex items-center gap-2 text-base md:text-sm"
           data-testid="add-item-button"
         >
