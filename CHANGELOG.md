@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.1.1] - 2026-12-31
+
 ### Fixed
 - **Typing several items in a row** — The add-item field no longer loses focus after adding an item, so you can type the next one right away
 
